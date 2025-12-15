@@ -1,0 +1,73 @@
+/* Дополнительные стили для FoodQualityAnalyzer */
+
+.product-props {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    margin-bottom: 15px;
+}
+
+.quality-badge {
+    padding: 3px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.quality-excellent {
+    background-color: #28a745;
+    color: white;
+}
+
+.quality-good {
+    background-color: #ffc107;
+    color: black;
+}
+
+.quality-poor {
+    background-color: #dc3545;
+    color: white;
+}
+
+.card-hover:hover {
+    transform: translateY(-5px);
+    transition: transform 0.3s;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.expiring-soon {
+    background-color: #fff3cd !important;
+    border-left: 4px solid #ffc107;
+}
+
+.expired {
+    background-color: #f8d7da !important;
+    border-left: 4px solid #dc3545;
+}
+
+.stat-card {
+    min-height: 120px;
+}
+
+/* Адаптивные таблицы */
+.table-responsive {
+    overflow-x: auto;
+}
+
+/* Графики */
+.chart-container {
+    position: relative;
+    height: 300px;
+    width: 100%;
+}
+
+/* Навигация */
+.navbar-brand {
+    font-weight: bold;
+    color: #2c3e50 !important;
+}
+
+.nav-link.active {
+    font-weight: bold;
+    border-bottom: 3px solid #007bff;
+}

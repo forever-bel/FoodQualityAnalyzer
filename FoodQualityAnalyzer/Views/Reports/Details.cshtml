@@ -1,0 +1,119 @@
+﻿@model FoodQualityAnalyzer.Models.Core.Report
+
+@{
+    ViewData["Title"] = "Детали отчета";
+    var productsWithQuality = Model.GetProductsWithQuality();
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4">📄 Детали отчета</h2>
+
+    <!-- Основная информация -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h4>📋 Общая информация</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Название:</strong> @Model.Title</p>
+                    <p><strong>Дата создания:</strong> @Model.GeneratedAt.ToString("dd.MM.yyyy HH:mm:ss")</p>
+                    <p><strong>Количество продуктов:</strong> @Model.ProductCount</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Максимальное качество:</strong> 
+                       <span class="text-success fw-bold">@Model.MaxQuality.ToString("F2")%</span></p>
+                    <p><strong>Минимальное качество:</strong> 
+                       <span class="text-danger fw-bold">@Model.MinQuality.ToString("F2")%</span></p>
+                    <p><strong>Среднее качество:</strong> 
+                       <span class="fw-bold">@Model.AverageQuality.ToString("F2")%</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Таблица продуктов -->
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+            <h4>📊 Список продуктов</h4>
+        </div>
+        <div class="card-body">
+            @if (productsWithQuality.Any())
+            {
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Название продукта</th>
+                                    <th>Тип</th>
+                                    <th>Качество</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            @{
+                                int index = 1;
+                                foreach (var product in productsWithQuality)
+                                {
+                                    // Определяем цвет в зависимости от качества
+                                    var qualityValue = double.Parse(product.Quality.Replace("%", ""));
+                                    string qualityColor = qualityValue >= 70 ? "text-success" :
+                                                          qualityValue >= 40 ? "text-warning" : "text-danger";
+
+                                                <tr>
+                                                    <td>@index</td>
+                                                    <td>@product.Name</td>
+                                                    <td>
+                                            @if (product.Type == "Vegetable")
+                                            {
+                                                <span class="badge bg-success">Овощ</span>
+                                            }
+                                            else if (product.Type == "Fruit")
+                                            {
+                                                <span class="badge bg-warning">Фрукт</span>
+                                            }
+                                            else if (product.Type == "Meat")
+                                            {
+                                                <span class="badge bg-danger">Мясо</span>
+                                            }
+                                            else if (product.Type == "Backery")
+                                            {
+                                                <span class="badge bg-info">Выпечка</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">@product.Type</span>
+                                            }
+                                                    </td>
+                                                    <td class="@qualityColor fw-bold">@product.Quality</td>
+                                                </tr>
+                                    index++;
+                                }
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+            }
+            else
+            {
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i> Нет данных о продуктах в этом отчете.
+                    </div>
+            }
+        </div>
+    </div>
+
+    <!-- Кнопки -->
+    <div class="text-center mt-4">
+        <a href="@Url.Action("Index", "Reports")" class="btn btn-primary">
+            <i class="bi bi-arrow-left"></i> Назад к списку отчетов
+        </a>
+    </div>
+</div>
+
+<style>
+    .badge {
+        font-size: 0.9em;
+        padding: 5px 10px;
+    }
+</style>

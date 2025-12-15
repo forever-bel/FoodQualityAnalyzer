@@ -1,0 +1,149 @@
+﻿@model FoodQualityAnalyzer.ViewModels.CreateProductViewModel
+
+@{
+    ViewData["Title"] = "Добавить новый продукт";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Добавить новый продукт</h2>
+
+    <form asp-action="Create" method="post">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group mb-3">
+                    <label asp-for="SelectedProductType" class="form-label">Тип продукта:</label>
+                    <select asp-for="SelectedProductType" class="form-control" id="typeSelect">
+                        <option value="">Выберите тип</option>
+                        @foreach (var type in Model.ProductTypes)
+                        {
+                                <option value="@type">@type</option>
+                        }
+                    </select>
+                    <span asp-validation-for="SelectedProductType" class="text-danger"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="Name" class="form-label">Название продукта:</label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="MaxLifeDays" class="form-label">Максимальный срок годности (дней):</label>
+                    <input asp-for="MaxLifeDays" class="form-control" type="number" id="MaxLifeDays" />
+                    <span asp-validation-for="MaxLifeDays" class="text-danger"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="DaysUntilBad" class="form-label">Оставшийся срок годности (дней):</label>
+                    <input asp-for="DaysUntilBad" class="form-control" type="number" id="DaysUntilBad" />
+                    <span asp-validation-for="DaysUntilBad" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <!-- Vegetable properties -->
+                <div id="vegetableProps" style="display: none;">
+                    <div class="form-check mb-2">
+                        <input asp-for="NeedToCook" class="form-check-input" />
+                        <label asp-for="NeedToCook" class="form-check-label">Нужно готовить</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input asp-for="IsHard" class="form-check-input" />
+                        <label asp-for="IsHard" class="form-check-label">Твердый продукт</label>
+                    </div>
+                </div>
+
+                <!-- Fruit properties -->
+                <div id="fruitProps" style="display: none;">
+                    <div class="form-check mb-2">
+                        <input asp-for="IsPopular" class="form-check-input" />
+                        <label asp-for="IsPopular" class="form-check-label">Популярный продукт</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input asp-for="IsExotic" class="form-check-input" />
+                        <label asp-for="IsExotic" class="form-check-label">Экзотический продукт</label>
+                    </div>
+                </div>
+
+                <!-- Meat properties -->
+                <div id="meatProps" style="display: none;">
+                    <div class="form-check mb-2">
+                        <input asp-for="IsRed" class="form-check-input" />
+                        <label asp-for="IsRed" class="form-check-label">Красное мясо</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input asp-for="WithBones" class="form-check-input" />
+                        <label asp-for="WithBones" class="form-check-label">Мясо на кости</label>
+                    </div>
+                </div>
+
+                <!-- Backery properties -->
+                <div id="backeryProps" style="display: none;">
+                    <div class="form-check mb-2">
+                        <input asp-for="IsSweet" class="form-check-input" />
+                        <label asp-for="IsSweet" class="form-check-label">Сладкий продукт</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input asp-for="IsBread" class="form-check-input" />
+                        <label asp-for="IsBread" class="form-check-label">Хлебный продукт</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-success">Добавить</button>
+            <a href="@Url.Action("Index", "Home")" class="btn btn-danger">Отмена</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+        <script>
+            // Показ свойств продукта
+            document.getElementById('typeSelect').addEventListener('change', function() {
+                const type = this.value;
+
+                // Скрываем все секции
+                document.getElementById('vegetableProps').style.display = 'none';
+                document.getElementById('fruitProps').style.display = 'none';
+                document.getElementById('meatProps').style.display = 'none';
+                document.getElementById('backeryProps').style.display = 'none';
+
+                // Показываем нужную секцию
+                switch(type) {
+                    case 'Овощ':
+                        document.getElementById('vegetableProps').style.display = 'block';
+                        break;
+                    case 'Фрукт':
+                        document.getElementById('fruitProps').style.display = 'block';
+                        break;
+                    case 'Мясо':
+                        document.getElementById('meatProps').style.display = 'block';
+                        break;
+                    case 'Выпечка':
+                        document.getElementById('backeryProps').style.display = 'block';
+                        break;
+                }
+            });
+
+            // Инициализация при загрузке
+            document.addEventListener('DOMContentLoaded', function() {
+                document.getElementById('typeSelect').dispatchEvent(new Event('change'));
+            });
+
+            // Валидация при отправке формы
+            document.querySelector('form').addEventListener('submit', function(e) {
+                const maxLifeDays = parseInt(document.getElementById('MaxLifeDays').value) || 0;
+                const daysUntilBad = parseInt(document.getElementById('DaysUntilBad').value) || 0;
+
+                if (daysUntilBad > maxLifeDays) {
+                    e.preventDefault();
+                    alert('❌ Ошибка: Оставшийся срок годности (' + daysUntilBad + 
+                          ' дней) не может превышать максимальный срок (' + maxLifeDays + ' дней)!');
+                    return false;
+                }
+            });
+        </script>
+}

@@ -1,0 +1,57 @@
+## Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## ASP.NET Core
+bin/
+obj/
+appsettings.Development.json
+
+## Database files
+*.db
+*.sqlite
+foodquality.db
+
+## Build results
+[Dd]ebug/
+[Rr]elease/
+[Bb]in/
+[Oo]bj/
+
+## NuGet
+.nuget/
+*.nupkg
+packages/
+
+## Rider
+.idea/
+*.sln.iml
+
+## VS Code
+.vscode/
+
+## User-specific files
+*.userprefs
+
+## Node.js
+node_modules/
+npm-debug.log
+
+## .NET Core
+project.lock.json
+artifacts/
+
+## Images
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.bmp
+
+## Text files
+*.txt
+*.log
+*.vsidx

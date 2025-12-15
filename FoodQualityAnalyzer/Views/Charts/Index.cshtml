@@ -1,0 +1,107 @@
+﻿@model FoodQualityAnalyzer.ViewModels.ChartViewModel
+
+@{
+    ViewData["Title"] = "Результаты анализа";
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4">Результаты анализа качества продуктов</h2>
+
+    <canvas id="qualityChart" width="400" height="200"></canvas>
+
+    <div class="mt-4">
+        <button type="button" class="btn btn-success" onclick="saveReport()">
+            Сохранить отчет
+        </button>
+        <a href="@Url.Action("Index", "Home")" class="btn btn-primary">
+            Назад к выбору
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+        <script>
+            const ctx = document.getElementById('qualityChart').getContext('2d');
+            const colors = [
+                'rgba(127, 255, 212, 0.7)',    // Aquamarine
+                'rgba(100, 149, 237, 0.7)',    // CornflowerBlue
+                'rgba(255, 182, 193, 0.7)',    // LightPink
+                'rgba(230, 230, 250, 0.7)',    // Lavender
+                'rgba(219, 112, 147, 0.7)',    // PaleVioletRed
+                'rgba(135, 206, 250, 0.7)',    // LightSkyBlue
+                'rgba(255, 250, 205, 0.7)',    // LemonChiffon
+                'rgba(255, 218, 185, 0.7)'     // PeachPuff
+            ];
+
+            const chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(Json.Serialize(Model.Labels)),
+                    datasets: [{
+                        label: 'Качество (%)',
+                        data: @Html.Raw(Json.Serialize(Model.Values)),
+                        backgroundColor: colors.slice(0, @Model.Values.Count),
+                        borderColor: colors.slice(0, @Model.Values.Count).map(c => c.replace('0.7', '1')),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: 'Качество (%)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Продукты'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Качество: ${context.raw.toFixed(2)}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            function saveReport() {
+                const title = prompt('Введите название отчета:', 
+                    `Отчет от ${new Date().toLocaleString('ru-RU')}`);
+
+                if (title) {
+                    const selectedProducts = '@string.Join(",", Model.Products.Select(p => p.Id))';
+
+                    fetch('@Url.Action("SaveReport", "Charts")', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: `title=${encodeURIComponent(title)}&selectedProducts=${selectedProducts}`
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert(`Отчет сохранен! ID отчета: ${data.reportId}`);
+                            window.location.href = '@Url.Action("Index", "Reports")';
+                        } else {
+                            alert('Ошибка: ' + data.message);
+                        }
+                    });
+                }
+            }
+        </script>
+}

@@ -1,0 +1,202 @@
+﻿@model IEnumerable<FoodQualityAnalyzer.Models.Core.FoodProduct>
+
+@{
+    ViewData["Title"] = "Анализ качества продуктов";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">Выберите продукты для анализа:</h1>
+
+    <form id="analysisForm" method="post" asp-controller="Charts" asp-action="Index">
+        <!-- Овощи -->
+        @if (Model.Any(p => p is FoodQualityAnalyzer.Models.Core.Vegetable))
+        {
+                <div class="card mb-3">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">🥦 Овощи</h5>
+                    </div>
+                    <div class="card-body">
+                    @foreach (var product in Model.Where(p => p is FoodQualityAnalyzer.Models.Core.Vegetable))
+                    {
+                                <div class="form-check">
+                                    <input class="form-check-input product-checkbox" type="checkbox" 
+                                           value="@product.Id" id="product_@product.Id">
+                                    <label class="form-check-label" for="product_@product.Id">
+                                @product.Name
+                                    </label>
+                                </div>
+                    }
+                    </div>
+                </div>
+        }
+
+        <!-- Фрукты -->
+        @if (Model.Any(p => p is FoodQualityAnalyzer.Models.Core.Fruit))
+        {
+                <div class="card mb-3">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">🍎 Фрукты</h5>
+                    </div>
+                    <div class="card-body">
+                    @foreach (var product in Model.Where(p => p is FoodQualityAnalyzer.Models.Core.Fruit))
+                    {
+                                <div class="form-check">
+                                    <input class="form-check-input product-checkbox" type="checkbox" 
+                                           value="@product.Id" id="product_@product.Id">
+                                    <label class="form-check-label" for="product_@product.Id">
+                                @product.Name
+                                    </label>
+                                </div>
+                    }
+                    </div>
+                </div>
+        }
+
+        <!-- Мясо -->
+        @if (Model.Any(p => p is FoodQualityAnalyzer.Models.Core.Meat))
+        {
+                <div class="card mb-3">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0">🥩 Мясо</h5>
+                    </div>
+                    <div class="card-body">
+                    @foreach (var product in Model.Where(p => p is FoodQualityAnalyzer.Models.Core.Meat))
+                    {
+                                <div class="form-check">
+                                    <input class="form-check-input product-checkbox" type="checkbox" 
+                                           value="@product.Id" id="product_@product.Id">
+                                    <label class="form-check-label" for="product_@product.Id">
+                                @product.Name
+                                    </label>
+                                </div>
+                    }
+                    </div>
+                </div>
+        }
+
+        <!-- Выпечка -->
+        @if (Model.Any(p => p is FoodQualityAnalyzer.Models.Core.Backery))
+        {
+                <div class="card mb-3">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">🍞 Выпечка</h5>
+                    </div>
+                    <div class="card-body">
+                    @foreach (var product in Model.Where(p => p is FoodQualityAnalyzer.Models.Core.Backery))
+                    {
+                                <div class="form-check">
+                                    <input class="form-check-input product-checkbox" type="checkbox" 
+                                           value="@product.Id" id="product_@product.Id">
+                                    <label class="form-check-label" for="product_@product.Id">
+                                @product.Name
+                                    </label>
+                                </div>
+                    }
+                    </div>
+                </div>
+        }
+
+        <input type="hidden" name="selectedProducts" id="selectedProducts" />
+
+        <div class="mt-4">
+            <button type="button" class="btn btn-success" onclick="openCreateProduct()">
+                Добавить продукт
+            </button>
+            <button type="button" class="btn btn-info" onclick="viewReports()">
+                Отчеты
+            </button>
+            <button type="submit" class="btn btn-primary" id="analyzeButton" disabled>
+                Анализ качества
+            </button>
+            <button type="button" class="btn btn-danger" id="deleteButton" disabled onclick="deleteSelected()">
+                Удалить продукт
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+        <script>
+            function updateButtonStates() {
+                const checkboxes = document.querySelectorAll('.product-checkbox:checked');
+                const hasSelection = checkboxes.length > 0;
+
+                document.getElementById('analyzeButton').disabled = !hasSelection;
+                document.getElementById('deleteButton').disabled = !hasSelection;
+
+                const selectedIds = Array.from(checkboxes).map(cb => cb.value);
+                document.getElementById('selectedProducts').value = selectedIds.join(',');
+            }
+
+            function openCreateProduct() {
+                window.location.href = '@Url.Action("Create", "Products")';
+            }
+
+            function viewReports() {
+                window.location.href = '@Url.Action("Index", "Reports")';
+            }
+
+            async function deleteSelected() {
+                const selectedIds = document.getElementById('selectedProducts').value.split(',').filter(id => id !== '');
+
+                if (selectedIds.length === 0) {
+                    alert('Выберите продукты для удаления');
+                    return;
+                }
+
+                if (!confirm(`Удалить выбранные продукты (${selectedIds.length} шт.)?`)) {
+                    return;
+                }
+
+                try {
+                    // Показываем индикатор загрузки
+                    const deleteButton = document.getElementById('deleteButton');
+                    const originalText = deleteButton.textContent;
+                    deleteButton.textContent = 'Удаление...';
+                    deleteButton.disabled = true;
+
+                    // Удаляем все продукты последовательно
+                    const deletePromises = selectedIds.map(id => 
+                        fetch('@Url.Action("Delete", "Products")/' + id, {
+                            method: 'POST',
+                            headers: {
+                                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                            }
+                        })
+                    );
+
+                    // Ждем завершения всех запросов
+                    const responses = await Promise.all(deletePromises);
+                    const results = await Promise.all(responses.map(r => r.ok));
+
+                    const successfulDeletes = results.filter(r => r).length;
+
+                    if (successfulDeletes > 0) {
+                        // Обновляем страницу только после успешного удаления
+                        location.reload();
+                    } else {
+                        alert('Не удалось удалить продукты');
+                        deleteButton.textContent = originalText;
+                        deleteButton.disabled = false;
+                    }
+
+                } catch (error) {
+                    console.error('Ошибка при удалении:', error);
+                    alert('Произошла ошибка при удалении продуктов');
+                    location.reload(); // Все равно обновляем страницу
+                }
+            }
+
+            // Инициализация
+            document.querySelectorAll('.product-checkbox').forEach(cb => {
+                cb.addEventListener('change', updateButtonStates);
+            });
+
+            document.getElementById('analysisForm').addEventListener('submit', function(e) {
+                if (!document.getElementById('selectedProducts').value) {
+                    e.preventDefault();
+                    alert('Выберите хотя бы один продукт для анализа');
+                }
+            });
+        </script>
+}
